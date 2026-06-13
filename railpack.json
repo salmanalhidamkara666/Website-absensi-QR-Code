@@ -2,5 +2,15 @@
   "$schema": "https://schema.railpack.com",
   "packages": {
     "php": "8.2"
+  },
+  "php": {
+    "extensions": [
+      "pdo",
+      "pdo_pgsql",
+      "pgsql"
+    ]
+  },
+  "build": {
+    "preDeployCommand": "php artisan config:clear && php artisan cache:clear && php artisan config:cache && php artisan migrate --force"
   }
 }
