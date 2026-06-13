@@ -7,7 +7,12 @@ class AuthController extends Controller
     public function login(Request $request){
         $data=$request->validate(['login'=>'required|string','password'=>'required|string']);
         $user=User::where('username',$data['login'])->orWhere('email',$data['login'])->first();
-        if(!$user || !Hash::check($data['password'],$user->password) || $user->status!=='aktif') return back()->withErrors(['login'=>'Username atau password tidak valid.'])->withInput();
+        if(!$user || !Hash::check($data['password'],$user->password)){
+            return back()->withErrors(['login'=>'Username atau password tidak valid.'])->withInput();
+        }
+        if(($user->status ?? null)!=='aktif'){
+            return back()->withErrors(['login'=>'Akun Anda tidak aktif. Hubungi administrator.'])->withInput();
+        }
         session(['user_id'=>$user->id,'role'=>$user->role,'last_activity'=>now()]);
         return redirect()->route($user->role.'.dashboard');
     }
